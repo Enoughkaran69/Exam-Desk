@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exam Desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee6fa;color:#392d46;font:16px system-ui}main,dialog{margin:4vh auto;background:repeating-linear-gradient(#fff9e9 0 27px,#e6e6dc 27px 28px);padding:clamp(14px,4vw,32px);border:2px solid;border-radius:26px;width:min(94%,680px);box-shadow:4px 6px #453654}h1,h2,h3{font-family:"Noteworthy","Comic Sans MS",cursive;margin:8px 0}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}button,input,textarea{font:inherit;color:inherit;border:1px solid;border-radius:12px;padding:10px;background:white;max-width:100%}button{cursor:pointer;background:#ffdf97;font-weight:600}article{background:#e1d7fb;border:2px solid;border-radius:18px;padding:16px;margin:18px 0;overflow-wrap:anywhere}#clock{font:bold clamp(20px,5vw,32px) monospace;margin:12px 0}small{display:block;font-weight:400;margin-top:4px}.row{margin:9px 0}.row button:first-child{flex:1;text-align:left;background:#fffdf6;overflow-wrap:anywhere}label{display:block;margin:10px 0}input:not([type=checkbox]),textarea{display:block;width:100%;margin-top:6px}input[type=checkbox]{width:20px;height:20px;accent-color:#8956bd}dialog{max-height:90dvh;overflow:auto;margin:auto}dialog::backdrop{background:#34274399}#book{overflow-wrap:anywhere}#book label{background:#ffffffaa;border-radius:8px;padding:6px}summary{cursor:pointer}progress{width:100%;accent-color:#916bc6}
+</style>
+<main><header><h1>Exam Desk ✧</h1><button id="gear">⚙ Settings</button></header><article><small id="when"></small><h2 id="next"></h2><div id="clock"></div></article>
+<nav><h2>Exam schedule</h2><button id="add">+ Subject</button></nav><div id="rows"></div><section id="book"></section></main>
+<dialog id="settings"><form id="form"><h2>Edit exam</h2><label>Subject<input id="subject" required></label><label>Date<input type="date" id="date" required></label><label>Start time (optional)<input type="time" id="time"></label><label>Syllabus · # Unit title, then one topic per line<textarea id="topics" rows="9" required></textarea></label><nav><button type="button" id="cancel">Cancel</button><button>Save</button></nav></form></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const seed=[{"name": "Maths", "date": "2027-01-04", "time": "", "lines": ["# Calculus", "Differentiation, successive differentiation, Taylor and Maclaurin theorems, indeterminate forms and L\u2019H\u00f4pital\u2019s rule", "Partial and total derivatives, Euler\u2019s theorem for homogeneous functions, maxima and minima of two variables", "Double integration and its applications", "# Basic Algebra", "Sets, relations and functions", "Groups and subgroups", "Cyclic groups, rings and fields", "# Matrices", "Matrix operations, multiplication, symmetric, skew-symmetric and orthogonal matrices", "Determinants, rank, systems of linear equations, dependence and independence, Cramer\u2019s rule", "Inverse by elementary transformations, Gauss and Gauss\u2013Jordan elimination, eigenvalues, eigenvectors and diagonalization", "# Vector Space and Linear Transformation", "Vector spaces, linear dependence and independence, basis and dimension", "Linear transformations and maps", "Range, kernel, rank and nullity", "# Inverse and Gram\u2013Schmidt", "Inverse of a linear transformation and its associated matrix", "Inner product spaces", "Gram\u2013Schmidt orthogonalization"], "done": []}, {"name": "Problem Visualisation", "date": "2027-01-06", "time": "", "lines": ["# Visual Thinking and Problem Understanding", "Mental models, external representations and computational thinking", "Sketches, mind maps, lists, tables, timelines and storyboards", "Decomposition, pattern recognition, abstraction and algorithmic thinking", "# Visualizing Processes and Logic", "Flowchart symbols, control structures, branching, loops and input/output", "Decision tables and truth tables", "Dry runs, state tables and variable tracking", "# Decomposition, Patterns and Reuse", "Break problems into subtasks", "Recognize repeated structures and subproblems", "Abstract essential details", "# Visualizing Simple Systems and Data", "Identify entities and relationships", "Draw simple UML-style diagrams", "Represent data with tables, rows, columns and keys; check consistency", "# Visual Solution Blueprinting", "Integrate requirements sketches, flowcharts, UML and algorithm visualizations", "Create a complete visual solution pack", "Apply clear and ethical visual communication"], "done": []}, {"name": "Problem Solving", "date": "2027-01-08", "time": "", "lines": ["# Introduction to C Programming", "C variables, constants, identifiers and keywords", "Data types, format specifiers, modifiers and type casting", "Operators, expressions, associativity and precedence", "# Control Statements", "If, if\u2013else, nested conditions, else\u2013if and switch", "While, do\u2013while, for, nested loops and pattern printing", "Goto, break and continue", "# Functions and Arrays", "Function declarations, definitions, calls, recursion and storage classes", "Preprocessor directives, operators and macros", "One- and two-dimensional arrays, traversal and manipulation", "# Pointers and Strings", "Pointer declarations, arithmetic, arrays of pointers and pointer to pointer", "Dynamic memory allocation, call by reference and passing arrays", "String functions, manipulation and command-line arguments", "# User-Defined Types and File Handling", "Structures, unions, typedef and enumerations", "Nested and self-referential structures, arrays of structures, passing to functions", "File handling and file operations"], "done": []}, {"name": "Physics", "date": "2027-01-11", "time": "", "lines": ["# Semiconductor Physics", "Energy bands, intrinsic semiconductors, Fermi levels, mobility and conductivity", "n-type and p-type doping, drift, diffusion and Hall effect", "p\u2013n junction, depletion region, barrier potential, avalanche and Zener breakdown", "# Laser Physics and Optoelectronic Sources", "Coherent sources, spontaneous and stimulated radiation", "Population inversion, pumping, active components and optical gain", "LED and semiconductor laser construction and working", "# Fiber Optics", "Fiber structure and light guidance", "Acceptance angle, cone, numerical aperture and fiber types", "Attenuation, dispersion and applications", "# Electromagnetism", "Gauss\u2019s theorem and Biot\u2013Savart law for a circular loop", "Amp\u00e8re\u2019s law, electromagnetic induction and Faraday\u2019s law", "Maxwell\u2019s equations and speed of electromagnetic waves", "# Quantum Mechanics", "Limits of classical physics, wave\u2013particle duality and de Broglie wavelength", "Davisson\u2013Germer experiment and Schr\u00f6dinger wave equation", "Particle in a one-dimensional box"], "done": []}, {"name": "Professional Communication", "date": "2027-01-13", "time": "", "lines": ["# The Art of Presentation Skills", "Content, cosmetics and presenter; structure openings and conclusions", "Voice modulation, body language, eye contact and pacing", "Practice group presentations", "# Communication Readiness", "Toastmasters-style icebreaker speeches and vocal variety", "Body language and stage presence", "Impromptu speaking and speech delivery", "# Debates and Group Discussion", "Structure and present arguments", "Active listening and turn-taking", "Critical thinking, rebuttals and counterarguments", "# LSRW", "Listening, introductions, self-branding, extempore and JAM speaking", "Reading, skimming, scanning, inference and vocabulary", "Clear writing, grammar, organization, editing and tone", "# Voice and Accent Essentials", "Reduce mother tongue interference", "Practice neutral English pronunciation", "Develop clear professional-sounding speech", "# Verbal Ability", "Cloze tests and sentence completion", "Vocabulary and reading comprehension", "Error spotting and correction"], "done": []}, {"name": "IKS", "date": "2027-01-15", "time": "", "lines": ["# Introduction to Indian Knowledge System", "Historical geography and natural endowments of Bharat", "Nature, philosophy and character of Indian knowledge systems", "Vedas, their components and Vedangas", "# Indian Mathematics", "Vedic numbers, fractions, geometry and decimal nomenclature", "Zero, infinity, Sulba Sutras and decimal place value", "Baudhayana, Pingala, Aryabhatta, Varahmihira and Bhaskara I and II", "# Indian Astronomy", "Vedic observations of Surya, Candra, Naksatra and Graha", "Major texts including Vedanga Jyotisa and Surya Siddhanta", "Eclipse inscriptions and astronomical instruments", "# Rasashastra", "Objectives, metals and minerals", "Shodhana, Bhavana, Marana and Bhasma", "Major Rasashastra texts", "# Health Sciences of Ancient India", "Ayurveda, Triguna, Panchamahabhuta and Saptadhatu", "Dosas, Dinacarya, Ritucarya and preventive healthcare", "Caraka Samhita, Susruta Samhita, Ashtangahrdaya and medicinal plants"], "done": []}]
+let exams=JSON.parse(localStorage.getItem('examdesk-v1')||'null')||seed
+let selected,editing
+const start=e=>new Date(e.date+'T'+(e.time||'00:00'))
+const upcoming=()=>exams.find(e=>{let d=start(e);if(!e.time)d.setDate(d.getDate()+1);return d>Date.now()})
+const save=()=>localStorage.setItem('examdesk-v1',JSON.stringify(exams))
+function tick(){
+ const e=upcoming()
+ $('next').textContent=e?.name||'All exams complete!'
+ $('when').textContent=e?'Next exam · '+e.date+' · '+(e.time||'Countdown to midnight'):''
+ const s=e?Math.ceil((start(e)-Date.now())/1000):0
+ $('clock').textContent=!e?'':s<=0?'Exam day!':[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map((v,i)=>String(v).padStart(2,'0')+'dhms'[i]).join(' ')
+}
+function element(parent,tag,text){
+ const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+}
+function render(){
+ exams.sort((a,b)=>start(a)-start(b))
+ selected ||= upcoming()||exams[0]
+ tick()
+ $('rows').replaceChildren()
+ for(const e of exams){
+  const row=element($('rows'),'div','');row.className='row'
+  const b=element(row,'button',e.name)
+  element(b,'small',e.date+' · '+(e.time||'Time unset'))
+  b.onclick=()=>{selected=e;book();$('book').scrollIntoView()}
+  element(row,'button','⚙ Edit').onclick=()=>edit(e)
+ }
+ book()
+}
+function book(){
+ const box=$('book');box.replaceChildren()
+ element(box,'h2',selected.name+' · Study checklist')
+ const count=element(box,'small',''),bar=element(box,'progress','')
+ const checks=[]
+ for(const [i,line] of selected.lines.entries()){
+  if(line.startsWith('#')){element(box,'h3',line.slice(1));continue}
+  const label=element(box,'label',''),check=element(label,'input','')
+  check.type='checkbox';check.checked=selected.done.includes(i);checks.push(check)
+  label.append(' '+line)
+  check.onchange=()=>{selected.done=selected.done.filter(n=>n!==i);if(check.checked)selected.done.push(i);save();update()}
+ }
+ function update(){bar.max=checks.length;bar.value=selected.done.length;count.textContent=bar.value+' of '+bar.max+' topics completed'+(bar.value===bar.max?' ⭐':'')}
+ update()
+}
+function edit(e){
+ editing=e
+ for(const id of ['date','time'])$(id).value=e?.[id]||''
+ $('subject').value=e?.name||''
+ $('topics').value=e?.lines.join('\n')||'# Unit 1\n'
+ $('settings').showModal()
+}
+$('gear').onclick=()=>edit(selected)
+$('add').onclick=()=>edit(null)
+$('cancel').onclick=()=>$('settings').close()
+$('form').onsubmit=event=>{
+ event.preventDefault()
+ const name=$('subject').value.trim(),lines=$('topics').value.split('\n').map(x=>x.trim()).filter(Boolean)
+ if(!name||!lines.some(x=>!x.startsWith('#')))return alert('Enter a subject and at least one topic.')
+ const completed=editing?.done.map(i=>editing.lines[i])||[],done=[]
+ lines.forEach((x,i)=>{const j=completed.indexOf(x);if(j>=0){done.push(i);completed.splice(j,1)}})
+ selected=editing||{}
+ Object.assign(selected,{name,lines,done,date:$('date').value,time:$('time').value})
+ if(!editing)exams.push(selected)
+ save();render();$('settings').close()
+}
+render();setInterval(tick,1000)
+</script></html>
